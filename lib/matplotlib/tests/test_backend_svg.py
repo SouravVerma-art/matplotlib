@@ -206,6 +206,22 @@ def test_count_bitmaps():
     assert count_tag(fig5, "path") == 1  # axis patch
 
 
+def test_rasterized_axes_hierarchy():
+    fig, axs = plt.subplots(ncols=2)
+    for ax in axs:
+        ax.scatter([1, 2], [1, 2], rasterized=True, zorder=10)
+    with BytesIO() as fd:
+        fig.savefig(fd, format='svg')
+        tree = xml.etree.ElementTree.fromstring(fd.getvalue())
+
+    fig_g = tree.find(".//*[@id='figure_1']")
+    axes_1 = fig_g.find("./*[@id='axes_1']")
+    axes_2 = fig_g.find("./*[@id='axes_2']")
+    assert axes_1 is not None
+    assert axes_2 is not None
+    assert axes_1.find(".//*[@id='axes_2']") is None
+
+
 # Use Computer Modern Sans Serif, not Helvetica (which has no \textwon).
 @mpl.style.context('default')
 @needs_usetex

@@ -68,6 +68,12 @@ class MixedModeRenderer:
         # to the underlying C implementation).
         return getattr(self._renderer, attr)
 
+    def open_group(self, s, gid=None):
+        return self._vector_renderer.open_group(s, gid)
+
+    def close_group(self, s):
+        return self._vector_renderer.close_group(s)
+
     def start_rasterizing(self):
         """
         Enter "raster" mode.  All subsequent drawing commands (until
